@@ -1,0 +1,15 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: kreaterlink-app
+    ports:
+      - "3000:3000"
+
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    image: kreaterlink-test
+    profiles: ["test"]
