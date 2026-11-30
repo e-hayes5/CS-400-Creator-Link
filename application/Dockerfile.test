@@ -1,0 +1,15 @@
+# Test container: installs dev dependencies and runs the Jest unit tests.
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+COPY src ./src
+COPY public ./public
+COPY tests ./tests
+
+# TZ is pinned so results never depend on the host machine's time zone.
+ENV TZ=UTC
+CMD ["npm", "test"]

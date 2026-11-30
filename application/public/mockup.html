@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KreaterLink · App Prototype</title>
+  <style>
+    :root { --bg: #0f1020; --panel: #1a1b33; --line: #2c2e52; --text: #ecebff; --muted: #a3a2c7; --accent: #8b5cf6; --accent2: #22d3ee; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); display: flex; }
+
+    aside { width: 260px; flex-shrink: 0; padding: 24px 20px; border-right: 1px solid var(--line); background: var(--panel); }
+    aside h1 { font-size: 20px; margin: 0 0 4px; }
+    aside h1 span { color: var(--accent); }
+    aside p { color: var(--muted); font-size: 13px; margin: 0 0 18px; line-height: 1.45; }
+    aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 20px 0 8px; }
+    .screen-list button { display: block; width: 100%; text-align: left; background: transparent; color: var(--text); border: 0; border-radius: 8px; padding: 7px 10px; font-size: 14px; cursor: pointer; }
+    .screen-list button:hover { background: rgba(139,92,246,.15); }
+    .screen-list button.active { background: var(--accent); color: white; }
+    .screen-list .num { display: inline-block; width: 20px; color: var(--muted); }
+    .screen-list button.active .num { color: white; }
+    .toggle { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+    a.live { display: block; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--accent2); color: var(--accent2); border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 600; text-align: center; }
+    .controls { display: flex; gap: 8px; margin-top: 10px; }
+    .controls button { flex: 1; background: var(--line); color: var(--text); border: 0; border-radius: 8px; padding: 8px; cursor: pointer; font-size: 13px; }
+    .controls button:disabled { opacity: .4; cursor: default; }
+
+    main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; position: relative; }
+    .phone { position: relative; height: min(812px, calc(100vh - 48px)); border-radius: 44px; overflow: hidden; box-shadow: 0 0 0 10px #000, 0 0 0 12px #3a3b55, 0 30px 80px rgba(0,0,0,.6); background: #000; }
+    .phone img { display: block; height: 100%; width: auto; user-select: none; -webkit-user-drag: none; }
+    .hotspots { position: absolute; inset: 0; }
+    .hotspot { position: absolute; border-radius: 10px; cursor: pointer; transition: background .15s, box-shadow .15s; background: transparent; border: 0; padding: 0; margin: 0; -webkit-appearance: none; appearance: none; color: inherit; font: inherit; }
+    .hotspot:hover { background: rgba(139,92,246,.12); }
+    .hotspot:focus-visible { outline: 3px solid var(--accent2); }
+    .show-hotspots .hotspot, .flash .hotspot { background: rgba(34,211,238,.22); box-shadow: inset 0 0 0 2px rgba(34,211,238,.9); }
+    .show-hotspots .hotspot:hover { background: rgba(34,211,238,.4); }
+
+    .toast { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%) translateY(20px); background: rgba(20,20,30,.92); color: white; padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; }
+    .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .menu { position: absolute; inset: 0; background: rgba(10,10,20,.55); display: none; }
+    .menu.on { display: block; }
+    .menu .sheet { position: absolute; top: 0; left: 0; bottom: 0; width: 72%; background: #fff; color: #111; padding: 70px 20px 20px; }
+    .menu .sheet h3 { margin: 0 0 14px; font-size: 22px; }
+    .menu .sheet button { display: block; width: 100%; text-align: left; padding: 12px 4px; font-size: 17px; border: 0; border-bottom: 1px solid #eee; background: none; cursor: pointer; color: #111; }
+
+    .fade { animation: fade .22s ease; }
+    @keyframes fade { from { opacity: .3; } to { opacity: 1; } }
+
+    @media (max-width: 760px) {
+      body { flex-direction: column; }
+      aside { width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .screen-list { display: flex; flex-wrap: wrap; gap: 4px; }
+      .screen-list button { width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <h1>Kreater<span>Link</span></h1>
+    <p>Clickable app prototype. Tap the highlighted parts of the screen to move through the app, starting from the phone's home screen.</p>
+
+    <label class="toggle"><input type="checkbox" id="showHotspots" checked /> Show clickable areas</label>
+    <div class="controls">
+      <button id="backBtn" disabled>← Back</button>
+      <button id="restartBtn">Restart</button>
+    </div>
+
+    <h2>Screens</h2>
+    <div class="screen-list" id="screenList"></div>
+
+    <h2>Working feature</h2>
+    <a class="live" href="/">Open the live collab scheduler</a>
+  </aside>
+
+  <main>
+    <div class="phone show-hotspots" id="phone">
+      <img id="screenImg" alt="" />
+      <div class="hotspots" id="hotspots"></div>
+      <div class="menu" id="menu">
+        <div class="sheet">
+          <h3>Menu</h3>
+          <div id="menuItems"></div>
+        </div>
+      </div>
+      <div class="toast" id="toast"></div>
+    </div>
+  </main>
+
+  <script>
+    // Hotspots are measured in the image's own pixels: [x1, y1, x2, y2].
+    // Actions: go:<screen>, toast:<text>, live (open the working scheduler), menu, back.
+    const NAV_DISCOVER = [
+      { r: [40, 1470, 112, 1560], a: 'go:discover', label: 'Home' },
+      { r: [190, 1470, 262, 1560], a: 'go:feed', label: 'Explore' },
+      { r: [340, 1470, 412, 1560], a: 'go:checkout', label: 'Cart' },
+      { r: [490, 1470, 562, 1560], a: 'go:activity', label: 'Notifications' },
+      { r: [640, 1470, 712, 1560], a: 'go:dashboard', label: 'Profile' },
+    ];
+    const NAV_SOCIAL = [
+      { r: [40, 1470, 112, 1560], a: 'go:feed', label: 'Home' },
+      { r: [190, 1470, 262, 1560], a: 'go:discover', label: 'Search' },
+      { r: [340, 1470, 412, 1560], a: 'toast:Creating posts is coming soon', label: 'New post' },
+      { r: [490, 1470, 562, 1560], a: 'go:activity', label: 'Notifications' },
+      { r: [640, 1470, 712, 1560], a: 'go:dashboard', label: 'Profile' },
+    ];
+
+    const SCREENS = {
+      home: {
+        title: 'Phone home screen', w: 804, h: 1624,
+        spots: [{ r: [55, 778, 195, 955], a: 'go:login', label: 'Open KreaterLink' }],
+      },
+      login: {
+        title: 'Log in', w: 750, h: 1624,
+        spots: [
+          { r: [48, 715, 702, 795], a: 'go:discover', label: 'Continue with Google' },
+          { r: [48, 811, 702, 891], a: 'go:discover', label: 'Continue with Apple' },
+          { r: [48, 923, 702, 1003], a: 'go:discover', label: 'Login with Twitch' },
+          { r: [48, 1035, 702, 1115], a: 'go:discover', label: 'Login with Twitter' },
+          { r: [48, 1147, 702, 1227], a: 'go:discover', label: 'Login with YouTube' },
+          { r: [410, 1308, 480, 1350], a: 'toast:Brand applications open soon', label: 'Brand application' },
+          { r: [458, 1392, 646, 1432], a: 'toast:Terms of Service', label: 'Terms of Service' },
+          { r: [298, 1430, 452, 1468], a: 'toast:Privacy Policy', label: 'Privacy Policy' },
+        ],
+      },
+      discover: {
+        title: 'Discover', w: 750, h: 1624,
+        spots: [
+          { r: [32, 104, 718, 184], a: 'go:search', label: 'Search' },
+          { r: [32, 200, 240, 264], a: 'toast:Showing your favorites', label: 'Favorites' },
+          { r: [256, 200, 438, 264], a: 'toast:Showing your history', label: 'History' },
+          { r: [454, 200, 666, 264], a: 'go:feed', label: 'Following' },
+          { r: [32, 296, 718, 568], a: 'go:feed', label: 'Featured creators and brands' },
+          { r: [24, 600, 330, 676], a: 'go:search', label: 'Search profiles' },
+          { r: [28, 688, 588, 945], a: 'go:search', label: 'Creator profiles' },
+          { r: [24, 960, 520, 1014], a: 'go:search', label: 'Creators who want to collab' },
+          { r: [32, 1060, 328, 1455], a: 'go:activity', label: 'Vicious696' },
+          { r: [352, 1060, 648, 1455], a: 'go:chat', label: 'LorienEllen' },
+          ...NAV_DISCOVER,
+        ],
+      },
+      search: {
+        title: 'Search results', w: 750, h: 1624,
+        spots: [
+          { r: [32, 104, 718, 232], a: 'go:discover', label: 'Edit search' },
+          { r: [32, 248, 180, 316], a: 'toast:Filters: platform, audience size, rating', label: 'Filter' },
+          { r: [196, 248, 334, 316], a: 'toast:Sort by rating, reviews or availability', label: 'Sort' },
+          { r: [32, 382, 720, 682], a: 'go:availability', label: 'KingGothalion' },
+          { r: [560, 708, 716, 784], a: 'go:availability', label: 'KingGothalion profile' },
+          { r: [32, 944, 720, 1244], a: 'go:availability', label: 'MiaMouse' },
+          { r: [570, 1272, 726, 1348], a: 'go:availability', label: 'MiaMouse profile' },
+          { r: [36, 1470, 116, 1560], a: 'go:discover', label: 'Home' },
+          { r: [186, 1470, 266, 1560], a: 'go:availability', label: 'Calendar' },
+          { r: [336, 1470, 416, 1560], a: 'go:checkout', label: 'Bookings' },
+          { r: [486, 1470, 566, 1560], a: 'go:feed', label: 'Favorites' },
+          { r: [636, 1470, 716, 1560], a: 'go:dashboard', label: 'Profile' },
+        ],
+      },
+      availability: {
+        title: 'Availability', w: 804, h: 1624,
+        spots: [
+          { r: [364, 572, 440, 648], a: 'go:chat', label: 'November 15' },
+          { r: [40, 370, 780, 860], a: 'live', label: 'Open the live scheduler', under: true },
+          { r: [610, 240, 680, 305], a: 'toast:October 2026', label: 'Previous month' },
+          { r: [700, 240, 770, 305], a: 'toast:December 2026', label: 'Next month' },
+          { r: [570, 890, 760, 960], a: 'toast:Pick a start time', label: 'Time' },
+          { r: [64, 975, 790, 1460], a: 'live', label: 'Weekly availability' },
+          { r: [64, 1490, 140, 1560], a: 'go:discover', label: 'Home' },
+          { r: [214, 1490, 290, 1560], a: 'go:availability', label: 'Calendar' },
+          { r: [364, 1490, 440, 1560], a: 'go:checkout', label: 'Bookings' },
+          { r: [514, 1490, 590, 1560], a: 'go:feed', label: 'Favorites' },
+          { r: [664, 1490, 740, 1560], a: 'go:dashboard', label: 'Profile' },
+        ],
+      },
+      chat: {
+        title: 'Chat', w: 750, h: 1624,
+        spots: [
+          { r: [28, 108, 92, 182], a: 'back', label: 'Back' },
+          { r: [100, 108, 360, 182], a: 'go:search', label: 'LorienEllen profile' },
+          { r: [566, 110, 632, 180], a: 'toast:Calling LorienEllen…', label: 'Call' },
+          { r: [656, 110, 730, 180], a: 'toast:Starting video call…', label: 'Video call' },
+          { r: [96, 700, 694, 852], a: 'go:availability', label: 'Schedule message' },
+          { r: [184, 880, 718, 992], a: 'go:availability', label: 'Book it' },
+          { r: [96, 1332, 590, 1444], a: 'go:checkout', label: 'Send invoice' },
+          { r: [32, 1476, 718, 1556], a: 'toast:Messaging is coming soon', label: 'Message' },
+        ],
+      },
+      checkout: {
+        title: 'Checkout', w: 750, h: 1624,
+        spots: [
+          { r: [28, 92, 92, 166], a: 'back', label: 'Back' },
+          { r: [0, 176, 750, 274], a: 'toast:Change payment method', label: 'Payment method' },
+          { r: [32, 380, 200, 548], a: 'go:chat', label: 'LorienEllen' },
+          { r: [34, 1452, 720, 1556], a: 'order', label: 'Place order' },
+        ],
+      },
+      activity: {
+        title: 'Activity', w: 750, h: 1624,
+        spots: [
+          { r: [32, 222, 122, 286], a: 'toast:Showing all activity', label: 'All' },
+          { r: [138, 222, 412, 286], a: 'toast:Showing collab requests', label: 'Collab requests' },
+          { r: [428, 222, 586, 286], a: 'toast:Showing follows', label: 'Follows' },
+          { r: [602, 222, 718, 286], a: 'go:chat', label: 'DMs' },
+          { r: [574, 328, 718, 392], a: 'toast:You followed SchviftyFive back', label: 'Follow' },
+          { r: [0, 450, 740, 560], a: 'go:availability', label: 'Vicious696 wants to collab' },
+          { r: [0, 596, 740, 750], a: 'go:chat', label: 'leahviathan message' },
+          { r: [0, 790, 740, 890], a: 'go:feed', label: 'Saved post' },
+          { r: [0, 936, 740, 1070], a: 'go:feed', label: 'Comment' },
+          ...NAV_SOCIAL,
+        ],
+      },
+      feed: {
+        title: 'Feed', w: 750, h: 1624,
+        spots: [
+          { r: [120, 100, 290, 160], a: 'toast:Showing creators you follow', label: 'Following' },
+          { r: [300, 100, 450, 160], a: 'toast:Showing posts for you', label: 'For you' },
+          { r: [470, 100, 630, 160], a: 'toast:Showing favorites', label: 'Favorites' },
+          { r: [114, 1036, 284, 1092], a: 'toast:Liked', label: 'Like' },
+          { r: [300, 1036, 540, 1092], a: 'toast:Comments are coming soon', label: 'Comments' },
+          { r: [114, 1348, 270, 1404], a: 'toast:Liked', label: 'Like' },
+          { r: [286, 1348, 540, 1404], a: 'toast:Comments are coming soon', label: 'Comments' },
+          { r: [110, 1250, 720, 1335], a: 'go:chat', label: 'DM AMD' },
+          ...NAV_SOCIAL,
+        ],
+      },
+      dashboard: {
+        title: 'Creator dashboard', w: 750, h: 1624,
+        spots: [
+          { r: [26, 110, 94, 180], a: 'menu', label: 'Menu' },
+          { r: [660, 112, 728, 178], a: 'go:activity', label: 'Notifications' },
+          { r: [32, 224, 206, 288], a: 'toast:Showing earnings', label: 'Earnings' },
+          { r: [230, 224, 346, 288], a: 'toast:Showing paid invoices', label: 'Paid' },
+          { r: [370, 224, 488, 288], a: 'toast:Showing sent invoices', label: 'Sent' },
+          { r: [60, 1284, 700, 1380], a: 'go:chat', label: 'HMGaming' },
+          { r: [50, 1466, 130, 1550], a: 'go:dashboard', label: 'Home' },
+          { r: [240, 1466, 324, 1550], a: 'go:discover', label: 'Search' },
+          { r: [426, 1466, 512, 1550], a: 'go:chat', label: 'Messages' },
+          { r: [616, 1466, 702, 1550], a: 'go:checkout', label: 'Wallet' },
+        ],
+      },
+    };
+
+    const ORDER = ['home', 'login', 'discover', 'search', 'availability', 'chat', 'checkout', 'dashboard', 'activity', 'feed'];
+    const img = document.getElementById('screenImg');
+    const layer = document.getElementById('hotspots');
+    const phone = document.getElementById('phone');
+    const menu = document.getElementById('menu');
+    const toastEl = document.getElementById('toast');
+    const backBtn = document.getElementById('backBtn');
+    let current = null;
+    const history = [];
+    let toastTimer;
+
+    function toast(text) {
+      toastEl.textContent = text;
+      toastEl.classList.add('on');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('on'), 1800);
+    }
+
+    function show(name, { push = true } = {}) {
+      const screen = SCREENS[name];
+      if (!screen) return;
+      if (push && current && current !== name) history.push(current);
+      current = name;
+      menu.classList.remove('on');
+      img.src = `screens/${name}.webp`;
+      img.alt = screen.title;
+      img.classList.remove('fade'); void img.offsetWidth; img.classList.add('fade');
+
+      layer.innerHTML = '';
+      // Spots marked "under" go first so smaller spots on top of them stay clickable.
+      const spots = [...screen.spots].sort((a, b) => (b.under ? 1 : 0) - (a.under ? 1 : 0));
+      for (const spot of spots) {
+        const [x1, y1, x2, y2] = spot.r;
+        const el = document.createElement('button');
+        el.className = 'hotspot';
+        el.style.cssText = `left:${(x1 / screen.w) * 100}%;top:${(y1 / screen.h) * 100}%;width:${((x2 - x1) / screen.w) * 100}%;height:${((y2 - y1) / screen.h) * 100}%;border:0;padding:0;`;
+        el.setAttribute('aria-label', spot.label);
+        el.title = spot.label;
+        el.addEventListener('click', (e) => { e.stopPropagation(); run(spot.a); });
+        layer.appendChild(el);
+      }
+
+      document.querySelectorAll('#screenList button').forEach((b) => b.classList.toggle('active', b.dataset.screen === name));
+      backBtn.disabled = history.length === 0;
+      if (location.hash !== `#${name}`) window.history.replaceState(null, '', `#${name}`);
+    }
+
+    function run(action) {
+      if (action.startsWith('go:')) show(action.slice(3));
+      else if (action.startsWith('toast:')) toast(action.slice(6));
+      else if (action === 'back') goBack();
+      else if (action === 'menu') menu.classList.add('on');
+      else if (action === 'live') window.location.href = '/';
+      else if (action === 'order') {
+        toast('Order placed. LorienEllen and Vicious696 were notified.');
+        setTimeout(() => show('dashboard'), 1400);
+      }
+    }
+
+    function goBack() {
+      if (history.length) show(history.pop(), { push: false });
+      backBtn.disabled = history.length === 0;
+    }
+
+    // Clicking somewhere that isn't a hotspot briefly shows where you can click.
+    layer.addEventListener('click', () => {
+      phone.classList.add('flash');
+      setTimeout(() => phone.classList.remove('flash'), 450);
+    });
+    menu.addEventListener('click', (e) => { if (e.target === menu) menu.classList.remove('on'); });
+
+    document.getElementById('showHotspots').addEventListener('change', (e) => phone.classList.toggle('show-hotspots', e.target.checked));
+    backBtn.addEventListener('click', goBack);
+    document.getElementById('restartBtn').addEventListener('click', () => { history.length = 0; show('home', { push: false }); });
+
+    document.getElementById('screenList').innerHTML = ORDER.map((n, i) =>
+      `<button data-screen="${n}"><span class="num">${i + 1}</span>${SCREENS[n].title}</button>`).join('');
+    document.getElementById('screenList').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (b) show(b.dataset.screen);
+    });
+    document.getElementById('menuItems').innerHTML = ORDER.filter((n) => n !== 'home').map((n) =>
+      `<button data-screen="${n}">${SCREENS[n].title}</button>`).join('');
+    document.getElementById('menuItems').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (b) show(b.dataset.screen);
+    });
+
+    // Preload every screen so taps feel instant.
+    ORDER.forEach((n) => { new Image().src = `screens/${n}.webp`; });
+    const start = location.hash.slice(1);
+    show(SCREENS[start] ? start : 'home', { push: false });
+  </script>
+</body>
+</html>

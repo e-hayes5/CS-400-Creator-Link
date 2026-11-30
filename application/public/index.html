@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KreaterLink · Collab Scheduler</title>
+  <style>
+    :root {
+      --bg: #0f1020; --panel: #1a1b33; --line: #2c2e52; --text: #ecebff;
+      --muted: #a3a2c7; --accent: #8b5cf6; --accent2: #22d3ee; --ok: #34d399; --bad: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+    header { padding: 28px 32px 8px; }
+    header h1 { margin: 0; font-size: 28px; }
+    header h1 span { color: var(--accent); }
+    header p { margin: 6px 0 0; color: var(--muted); }
+    main { display: grid; grid-template-columns: 340px 1fr; gap: 20px; padding: 20px 32px 40px; }
+    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    h2 { font-size: 16px; margin: 0 0 12px; letter-spacing: .02em; }
+    label.creator { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; cursor: pointer; }
+    label.creator:hover { border-color: var(--accent); }
+    label.creator small { display: block; color: var(--muted); }
+    .field { margin: 14px 0; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    input[type=date], input[type=number], input[type=text] { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+    button { background: var(--accent); color: white; border: 0; border-radius: 8px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+    button.secondary { background: transparent; border: 1px solid var(--accent2); color: var(--accent2); }
+    button:disabled { opacity: .5; cursor: default; }
+    .window { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .window .length { color: var(--accent2); font-weight: 600; font-size: 13px; }
+    .window table { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-size: 14px; }
+    .window td { padding: 4px 6px; border-top: 1px solid var(--line); }
+    .window td.tz { color: var(--muted); font-size: 12px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row input[type=text] { flex: 1; min-width: 160px; }
+    .msg { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
+    .msg.ok { background: rgba(52,211,153,.12); color: var(--ok); }
+    .msg.bad { background: rgba(248,113,113,.12); color: var(--bad); }
+    .empty { color: var(--muted); }
+    ul.collabs { list-style: none; padding: 0; margin: 0; }
+    ul.collabs li { padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+    ul.collabs li:first-child { border-top: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Kreater<span>Link</span> Collab Scheduler</h1>
+    <p>Pick two or more creators. KreaterLink finds when everyone is free, across time zones, and books the collab.
+      <a href="/mockup.html" style="color: var(--accent2); margin-left: 6px;">View the clickable app prototype →</a></p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>1. Choose creators</h2>
+      <div id="creators"></div>
+
+      <div class="field">
+        <label for="week">Week starting (Monday)</label>
+        <input type="date" id="week" />
+      </div>
+      <div class="field">
+        <label for="minutes">Minimum collab length (minutes)</label>
+        <input type="number" id="minutes" min="15" step="15" value="60" />
+      </div>
+      <button id="find">Find shared times</button>
+    </section>
+
+    <section>
+      <div class="panel" style="margin-bottom:20px">
+        <h2>2. Shared windows</h2>
+        <div id="message"></div>
+        <div id="windows"><p class="empty">Choose at least two creators and press "Find shared times".</p></div>
+      </div>
+      <div class="panel">
+        <h2>3. Booked collabs</h2>
+        <ul class="collabs" id="collabs"><li class="empty">Nothing booked yet.</li></ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DAY_MS = 86400000;
+    let creators = [];
+
+    function mondayOf(date) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+      return d.toISOString().slice(0, 10);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function showMessage(text, kind) {
+      document.getElementById('message').innerHTML = text ? `<div class="msg ${kind}">${escapeHtml(text)}</div>` : '';
+    }
+
+    function selectedIds() {
+      return [...document.querySelectorAll('#creators input:checked')].map((i) => i.value);
+    }
+
+    function nameOf(id) {
+      const c = creators.find((x) => x.id === id);
+      return c ? c.name : id;
+    }
+
+    async function api(path, options) {
+      const res = await fetch(path, options);
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || 'Request failed');
+      return body;
+    }
+
+    async function loadCreators() {
+      creators = await api('/api/creators');
+      document.getElementById('creators').innerHTML = creators.map((c) => `
+        <label class="creator">
+          <input type="checkbox" value="${escapeHtml(c.id)}" />
+          <span><strong>${escapeHtml(c.name)}</strong> · ${escapeHtml(c.platform)}
+            <small>${escapeHtml(c.timeZone)}</small>
+            <small>${c.availability.map((s) => `${s.day} ${s.start}–${s.end}`).join(' · ')}</small>
+          </span>
+        </label>`).join('');
+    }
+
+    async function loadCollabs() {
+      const list = await api('/api/collabs');
+      const el = document.getElementById('collabs');
+      if (!list.length) { el.innerHTML = '<li class="empty">Nothing booked yet.</li>'; return; }
+      el.innerHTML = list.map((c) => `
+        <li><strong>${escapeHtml(c.title)}</strong> with ${c.creatorIds.map((id) => escapeHtml(nameOf(id))).join(', ')}<br />
+          <span class="empty">${new Date(c.startUtc).toLocaleString()} – ${new Date(c.endUtc).toLocaleTimeString()} (your time)</span></li>`).join('');
+    }
+
+    async function findWindows() {
+      showMessage('');
+      const ids = selectedIds();
+      const container = document.getElementById('windows');
+      if (ids.length < 2) { showMessage('Pick at least two creators.', 'bad'); return; }
+      const weekStart = document.getElementById('week').value;
+      const minMinutes = document.getElementById('minutes').value;
+      try {
+        const data = await api(`/api/windows?creators=${ids.join(',')}&weekStart=${weekStart}&minMinutes=${minMinutes}`);
+        if (!data.windows.length) {
+          container.innerHTML = '<p class="empty">No shared time this week. Try a shorter collab or another week.</p>';
+          return;
+        }
+        container.innerHTML = data.windows.map((w, i) => `
+          <div class="window">
+            <div class="length">${Math.floor(w.minutes / 60)}h ${w.minutes % 60}m free together</div>
+            <table>${w.localTimes.map((t) => `
+              <tr><td><strong>${escapeHtml(t.name)}</strong></td><td>${escapeHtml(t.start)} – ${escapeHtml(t.end)}</td><td class="tz">${escapeHtml(t.timeZone)}</td></tr>`).join('')}
+            </table>
+            <div class="row">
+              <input type="text" id="title-${i}" placeholder="Collab title, e.g. Duo ranked night" />
+              <button class="secondary" onclick="book(${i})">Book first ${minMinutes} min</button>
+            </div>
+          </div>`).join('');
+        container.dataset.windows = JSON.stringify(data.windows);
+        container.dataset.ids = JSON.stringify(ids);
+        container.dataset.week = weekStart;
+      } catch (err) {
+        showMessage(err.message, 'bad');
+      }
+    }
+
+    async function book(index) {
+      const container = document.getElementById('windows');
+      const w = JSON.parse(container.dataset.windows)[index];
+      const minutes = Number(document.getElementById('minutes').value);
+      const start = Date.parse(w.startUtc);
+      try {
+        const collab = await api('/api/collabs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            creatorIds: JSON.parse(container.dataset.ids),
+            title: document.getElementById(`title-${index}`).value,
+            startUtc: new Date(start).toISOString(),
+            endUtc: new Date(start + minutes * 60000).toISOString(),
+            weekStart: container.dataset.week,
+          }),
+        });
+        await loadCollabs();
+        await findWindows();
+        showMessage(`Booked "${collab.title}". Everyone's calendar is updated.`, 'ok');
+      } catch (err) {
+        showMessage(err.message, 'bad');
+      }
+    }
+
+    document.getElementById('week').value = mondayOf(new Date(Date.now() + 7 * DAY_MS));
+    document.getElementById('find').addEventListener('click', findWindows);
+    loadCreators().then(loadCollabs);
+  </script>
+</body>
+</html>
