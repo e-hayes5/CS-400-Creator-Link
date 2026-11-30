@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Distribution Architecture — KreaterLink</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.arch-figure { margin: 1.5em 0; }
+.arch-figure img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; display: block; }
+.arch-figure figcaption { font-size: 0.9rem; margin-top: 0.5em; }
+.arch-table { width: 100%; border-collapse: collapse; margin: 1.5em 0; font-size: 0.95rem; }
+.arch-table th, .arch-table td { border: 1px solid var(--border); padding: 0.7em 0.9em; text-align: left; vertical-align: top; }
+.arch-table thead th { background: var(--royal-tint); }
+.arch-table tbody th { white-space: nowrap; }
+.arch-table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<header class="site-header">
+<div class="wrap header-row">
+<a class="logo" href="../index.html">KreaterLink</a>
+<nav class="site-nav">
+<a href="../design_artifacts.html">Design Artifacts</a>
+<a href="index.html">Architectural Design</a>
+<a href="../interviews/index.html">Interviews</a>
+<a href="../personas/index.html">Personas</a>
+<a href="../scenarios/index.html">Scenarios</a>
+<a href="../user_stories.html">User Stories</a>
+<a href="../features.html">Features</a>
+</nav>
+</div>
+</header>
+<main class="wrap page">
+<h1>Distribution Architecture</h1>
+<p>KreaterLink uses a multi-tier client-server architecture. The web server, the application server and the database server are separate tiers, so each one can be changed or scaled without touching the others.</p>
+<figure class="arch-figure"><a href="distribution_architecture.png"><img src="distribution_architecture.png" alt="Multi-tier client-server architecture: clients, web server, application server, database server"></a><figcaption>Figure 3. Multi-tier client-server architecture for KreaterLink.</figcaption></figure>
+<ol>
+<li><strong>Clients</strong> are browsers on phones and desktops. They use HTTPS, and a WebSocket connection for chat.</li>
+<li>The <strong>web server</strong> (Nginx) is the only tier that clients reach. It serves the web app and passes API requests on.</li>
+<li>The <strong>application server</strong> (Node.js with Express and Socket.IO) runs the KreaterLink components and calls the outside services: the Twitch and YouTube APIs, the Google Calendar API, and an email and push service.</li>
+<li>The <strong>database server</strong> (PostgreSQL) stores permanent data. The application server also uses Redis for sessions and cache.</li>
+</ol>
+<h2>Scaling with a load balancer</h2>
+<p>When traffic grows we run several copies of the application server. A load balancer, which can be Nginx, sits in front of them and spreads client requests across the copies. Because sessions are kept in Redis, any copy can answer any request.</p>
+<figure class="arch-figure"><a href="distribution_scaling.png"><img src="distribution_scaling.png" alt="Client-server architecture with a load balancer between clients and servers"></a><figcaption>Figure 4. Client-server architecture with a load balancer in front of several API servers.</figcaption></figure><p><a href="index.html">&larr; Back to Architectural Design</a></p>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>&copy; 2026 KreaterLink. Built for CS400-ON.</p>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Containerization Architecture — KreaterLink</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.arch-figure { margin: 1.5em 0; }
+.arch-figure img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; display: block; }
+.arch-figure figcaption { font-size: 0.9rem; margin-top: 0.5em; }
+.arch-table { width: 100%; border-collapse: collapse; margin: 1.5em 0; font-size: 0.95rem; }
+.arch-table th, .arch-table td { border: 1px solid var(--border); padding: 0.7em 0.9em; text-align: left; vertical-align: top; }
+.arch-table thead th { background: var(--royal-tint); }
+.arch-table tbody th { white-space: nowrap; }
+.arch-table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<header class="site-header">
+<div class="wrap header-row">
+<a class="logo" href="../index.html">KreaterLink</a>
+<nav class="site-nav">
+<a href="../design_artifacts.html">Design Artifacts</a>
+<a href="index.html">Architectural Design</a>
+<a href="../interviews/index.html">Interviews</a>
+<a href="../personas/index.html">Personas</a>
+<a href="../scenarios/index.html">Scenarios</a>
+<a href="../user_stories.html">User Stories</a>
+<a href="../features.html">Features</a>
+</nav>
+</div>
+</header>
+<main class="wrap page">
+<h1>Containerization Architecture</h1>
+<p>KreaterLink runs in Docker containers. Each container holds its own application software and server software and is isolated from the others, while all of them share the host operating system through the container manager (Docker Engine). Compared with virtual machines, containers do not need a guest operating system each, so they start faster and use fewer resources.</p>
+<figure class="arch-figure"><a href="containerization.png"><img src="containerization.png" alt="Containers on a container manager, host OS and server hardware"></a><figcaption>Figure 5. Using containers to run KreaterLink.</figcaption></figure>
+<h2>The containers</h2>
+<ul>
+<li><strong>web:</strong> serves the React web app.</li>
+<li><strong>proxy:</strong> Nginx, the only container open to the internet. It forwards requests to the web and api containers.</li>
+<li><strong>api:</strong> the Node.js and Express application with Socket.IO. This is the container we copy when we need more capacity.</li>
+<li><strong>db:</strong> PostgreSQL. Its files live in a named volume (pgdata) so data survives a container restart.</li>
+<li><strong>redis:</strong> sessions, cache and real-time message relay.</li>
+<li><strong>api-tests:</strong> a separate container that runs the Jest unit tests on demand. It is not part of the production system.</li>
+</ul>
+<p>The repository holds a Dockerfile for each container we build and a <code>docker-compose.yml</code> that starts all of them on one private network.</p>
+<p><a href="index.html">&larr; Back to Architectural Design</a></p>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>&copy; 2026 KreaterLink. Built for CS400-ON.</p>
+</div>
+</footer>
+</body>
+</html>

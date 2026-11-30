@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Technology Choices — KreaterLink</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.arch-figure { margin: 1.5em 0; }
+.arch-figure img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; display: block; }
+.arch-figure figcaption { font-size: 0.9rem; margin-top: 0.5em; }
+.arch-table { width: 100%; border-collapse: collapse; margin: 1.5em 0; font-size: 0.95rem; }
+.arch-table th, .arch-table td { border: 1px solid var(--border); padding: 0.7em 0.9em; text-align: left; vertical-align: top; }
+.arch-table thead th { background: var(--royal-tint); }
+.arch-table tbody th { white-space: nowrap; }
+.arch-table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<header class="site-header">
+<div class="wrap header-row">
+<a class="logo" href="../index.html">KreaterLink</a>
+<nav class="site-nav">
+<a href="../design_artifacts.html">Design Artifacts</a>
+<a href="index.html">Architectural Design</a>
+<a href="../interviews/index.html">Interviews</a>
+<a href="../personas/index.html">Personas</a>
+<a href="../scenarios/index.html">Scenarios</a>
+<a href="../user_stories.html">User Stories</a>
+<a href="../features.html">Features</a>
+</nav>
+</div>
+</header>
+<main class="wrap page">
+<h1>Technology Choices</h1>
+<p>This page describes and defends the technology choices behind the KreaterLink architecture. Each choice is tied to a feature or constraint from our feature list.</p>
+
+<h2>Delivery platform: a responsive web app</h2>
+<p>KreaterLink is delivered as a web app that works in a browser on phones and desktops. Creators use many devices and platforms, and a web app gives us one codebase for all of them with nothing to install and no app store review. It also fits how creators already share things: in our scenarios, an organizer posts a link to an event on Twitter and in a Discord, and anyone can open it. The swipe feature has to work well on phones, and a responsive layout handles that. A native iOS or Android app could be added later using the same API.</p>
+
+<h2>Server platform: Node.js and Express on Linux containers</h2>
+<p>The server is a Node.js application using the Express framework, running in Linux containers. Using JavaScript in the browser and on the server means the team learns one language. Node.js handles many simultaneous connections well, which suits chat, and Socket.IO adds real-time messaging on top of it. Node.js also has libraries for the Twitch, YouTube and Google Calendar APIs. Linux containers run the same way on a laptop, in a Codespace and on a server.</p>
+
+<h2>Database: PostgreSQL, multi-tenant</h2>
+<p>We chose <strong>PostgreSQL</strong> in a <strong>multi-tenant</strong> setup: all creators share one database and one set of tables, and every row is tied to the creator who owns it. The alternative, single-tenant, would give each creator a separate database. That does not work for KreaterLink, because matching and discovery must search across all creators, and one database per creator would be expensive to run and to update.</p>
+<p>The main risk of multi-tenancy is one creator seeing another&rsquo;s private data. We reduce it by sending every database call through one data access layer that checks ownership, and by giving users control over which profile details are public. We chose a relational database because our data is highly connected: creators, matches, availability slots, events, messages and reviews all refer to each other. PostgreSQL transactions let us book a slot in one step, so a slot with a limited number of spots cannot be overbooked (see Events and community days), and it stores times with time zones, which we need for availability and reminders.</p>
+
+<h2>Redis</h2>
+<p>Redis holds user sessions, cached results, and the real-time relay that passes chat messages between API server instances. Keeping sessions in Redis means an API server remembers nothing about a user, so we can add more API servers without users being logged out.</p>
+
+<h2>Open-source products</h2>
+<div class="arch-table-wrap"><table class="arch-table">
+<thead><tr><th>Product</th><th>What we use it for</th></tr></thead>
+<tbody>
+<tr><th scope="row">React</th><td>The web app screens: profiles, discovery and swipe, chat, calendar and events.</td></tr>
+<tr><th scope="row">Node.js and Express</th><td>The API server that runs the KreaterLink components.</td></tr>
+<tr><th scope="row">Socket.IO</th><td>Real-time chat and live notifications.</td></tr>
+<tr><th scope="row">PostgreSQL</th><td>Permanent storage for all KreaterLink data.</td></tr>
+<tr><th scope="row">Redis</th><td>Sessions, cache and message relay between API servers.</td></tr>
+<tr><th scope="row">Nginx</th><td>Reverse proxy: HTTPS entry point, serving the web app and spreading requests across API servers.</td></tr>
+<tr><th scope="row">Docker and Docker Compose</th><td>Containers for every part of the system.</td></tr>
+<tr><th scope="row">Jest</th><td>Unit tests for the application logic.</td></tr>
+</tbody></table></div>
+<p>KreaterLink also relies on outside services that are not open source: the Twitch and YouTube APIs (verified profiles and linked platforms), the Google Calendar API (calendar sync), and an email and push service for notifications.</p>
+
+<h2>Development tools</h2>
+<ul>
+<li><strong>GitHub</strong> for the shared repository, branches, pull requests, and the commit message journal of who did what.</li>
+<li><strong>GitHub Codespaces and Visual Studio Code</strong> to write and run code without installing anything locally.</li>
+<li><strong>Docker and Docker Compose</strong> to build and run the system, and to run the tests in their own container.</li>
+<li><strong>Jest</strong> for unit testing.</li>
+<li><strong>Figma</strong> for the app screen prototype.</li>
+</ul>
+
+<h2>Scalability and containers</h2>
+<p>We assume KreaterLink must be able to grow, so every part runs in its own container: web, proxy, api, db and redis, plus a separate api-tests container for unit tests. API containers keep no user data, so we scale by running more of them behind the Nginx proxy. The database keeps its files in a volume so data survives restarts, and it can later move to a separate server. See the <a href="containerization.html">containerization diagram</a>.</p>
+
+<h2>Modular monolith, not microservices</h2>
+<p>We designed KreaterLink as a <strong>modular monolith</strong>: one application deployed as one unit, with a separate component for each area. For a new product built by a small team, one deployable is much simpler to build, test and run than many separate services that must find and call each other over the network. Components talk only through defined interfaces, so a component can be split into its own service later. Messaging is the most likely first candidate, since a chat has a very different load from the rest of the system. See the <a href="component_interactions.html">component interaction diagram</a>.</p>
+<h2>The prototype</h2>
+<p>The Docker prototype implements the <strong>Scheduling</strong> component: the feature our interviews raised most, finding shared free time between creators in different time zones and booking a collab. Each creator sets weekly availability in their own local time. The app finds the windows when every selected creator is free, shows each window in every creator&rsquo;s local time, and blocks anyone from being double-booked.</p>
+<p>The prototype uses a smaller part of the stack than the full architecture. It runs two containers built from the same Node.js image family: <strong>app</strong> (Node.js and Express, serving the web page and the API on port 3000) and <strong>test</strong> (the same code plus Jest, run on demand in its own container). Creators and bookings are held in memory, which stands in for PostgreSQL, so the data resets when the container restarts. Redis, Nginx and the other components in the diagrams are part of the full design and are not built into the prototype.</p>
+<p><a href="index.html">&larr; Back to Architectural Design</a></p>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>&copy; 2026 KreaterLink. Built for CS400-ON.</p>
+</div>
+</footer>
+</body>
+</html>
