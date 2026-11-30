@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architectural Design — KreaterLink</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.arch-figure { margin: 1.5em 0; }
+.arch-figure img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; display: block; }
+.arch-figure figcaption { font-size: 0.9rem; margin-top: 0.5em; }
+.arch-table { width: 100%; border-collapse: collapse; margin: 1.5em 0; font-size: 0.95rem; }
+.arch-table th, .arch-table td { border: 1px solid var(--border); padding: 0.7em 0.9em; text-align: left; vertical-align: top; }
+.arch-table thead th { background: var(--royal-tint); }
+.arch-table tbody th { white-space: nowrap; }
+.arch-table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<header class="site-header">
+<div class="wrap header-row">
+<a class="logo" href="../index.html">KreaterLink</a>
+<nav class="site-nav">
+<a href="../design_artifacts.html">Design Artifacts</a>
+<a href="index.html">Architectural Design</a>
+<a href="../interviews/index.html">Interviews</a>
+<a href="../personas/index.html">Personas</a>
+<a href="../scenarios/index.html">Scenarios</a>
+<a href="../user_stories.html">User Stories</a>
+<a href="../features.html">Features</a>
+</nav>
+</div>
+</header>
+<main class="wrap page">
+<h1>Architectural Design</h1>
+<p>The architecture of KreaterLink: how the system is organized, how its parts communicate, and the technologies we chose.</p>
+<ul class="artifact-grid">
+<li><a href="layered_model.html"><h3>Layered Model</h3><p>The layers of KreaterLink and what each one does.</p></a></li>
+<li><a href="design_principles.html"><h3>Design Principles</h3><p>The principles behind the design and how we apply them.</p></a></li>
+<li><a href="distribution_architecture.html"><h3>Distribution Architecture</h3><p>How KreaterLink is spread across web, application and database servers.</p></a></li>
+<li><a href="containerization.html"><h3>Containerization Architecture</h3><p>The Docker containers that run KreaterLink.</p></a></li>
+<li><a href="component_interactions.html"><h3>Component Interactions</h3><p>How the components of the application work together.</p></a></li>
+<li><a href="technology_narrative.html"><h3>Technology Choices</h3><p>The technologies we chose and why.</p></a></li>
+</ul>
+<p><a href="../design_artifacts.html">&larr; Back to Design Artifacts</a></p>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>&copy; 2026 KreaterLink. Built for CS400-ON.</p>
+</div>
+</footer>
+</body>
+</html>

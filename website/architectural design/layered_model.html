@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Layered Model — KreaterLink</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.arch-figure { margin: 1.5em 0; }
+.arch-figure img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; display: block; }
+.arch-figure figcaption { font-size: 0.9rem; margin-top: 0.5em; }
+.arch-table { width: 100%; border-collapse: collapse; margin: 1.5em 0; font-size: 0.95rem; }
+.arch-table th, .arch-table td { border: 1px solid var(--border); padding: 0.7em 0.9em; text-align: left; vertical-align: top; }
+.arch-table thead th { background: var(--royal-tint); }
+.arch-table tbody th { white-space: nowrap; }
+.arch-table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<header class="site-header">
+<div class="wrap header-row">
+<a class="logo" href="../index.html">KreaterLink</a>
+<nav class="site-nav">
+<a href="../design_artifacts.html">Design Artifacts</a>
+<a href="index.html">Architectural Design</a>
+<a href="../interviews/index.html">Interviews</a>
+<a href="../personas/index.html">Personas</a>
+<a href="../scenarios/index.html">Scenarios</a>
+<a href="../user_stories.html">User Stories</a>
+<a href="../features.html">Features</a>
+</nav>
+</div>
+</header>
+<main class="wrap page">
+<h1>Layered Model</h1>
+<p>KreaterLink is organized in layers, following the generic layered architecture for a web-based application. Each layer uses the services of the layer below it, so a change in one layer, such as a new screen, does not force changes everywhere else.</p>
+<figure class="arch-figure"><a href="layered_generic.png"><img src="layered_generic.png" alt="Generic layered architecture for a web-based application with five layers"></a><figcaption>Figure 1. The generic layered architecture for a web-based application that KreaterLink follows.</figcaption></figure><p><strong>Table 1. Layer functionality in KreaterLink</strong></p><div class="arch-table-wrap"><table class="arch-table"><thead><tr><th>Layer</th><th>Explanation</th></tr></thead><tbody><tr><th scope="row">Browser-based or mobile user interface</th><td>The React web app running in a phone or desktop browser: profile and discovery, swipe and filters, chat, and calendar and event screens.</td></tr><tr><th scope="row">Authentication and user interaction management</th><td>Login and sign-up, authentication and authorization, session management, forms and interface delivery.</td></tr><tr><th scope="row">Application-specific functionality</th><td>The KreaterLink components: Profiles, Matching, Scheduling, Messaging, Notifications, and Reviews and reports.</td></tr><tr><th scope="row">Basic shared services</th><td>Services the components reuse: data access, logging and monitoring, sessions and cache, real-time message relay and image storage, plus platform linking (Twitch, YouTube), calendar sync and email and push delivery.</td></tr><tr><th scope="row">Transaction and database management</th><td>PostgreSQL, which stores all KreaterLink data and provides transactions such as booking a slot in one step.</td></tr></tbody></table></div><figure class="arch-figure"><a href="layered_model.png"><img src="layered_model.png" alt="Layered architectural model of KreaterLink with six layers and the components in each"></a><figcaption>Figure 2. A layered architectural model of KreaterLink.</figcaption></figure><p>Figure 2 expands the generic layers into the components KreaterLink uses. The generic basic shared services layer is shown as three layers here (application services, integrated services and shared infrastructure services), the same way the iLearn model splits it, and the database layer is shown as the data stores the application needs.</p>
+<p><a href="index.html">&larr; Back to Architectural Design</a></p>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>&copy; 2026 KreaterLink. Built for CS400-ON.</p>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Component Interactions — KreaterLink</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.arch-figure { margin: 1.5em 0; }
+.arch-figure img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; display: block; }
+.arch-figure figcaption { font-size: 0.9rem; margin-top: 0.5em; }
+.arch-table { width: 100%; border-collapse: collapse; margin: 1.5em 0; font-size: 0.95rem; }
+.arch-table th, .arch-table td { border: 1px solid var(--border); padding: 0.7em 0.9em; text-align: left; vertical-align: top; }
+.arch-table thead th { background: var(--royal-tint); }
+.arch-table tbody th { white-space: nowrap; }
+.arch-table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<header class="site-header">
+<div class="wrap header-row">
+<a class="logo" href="../index.html">KreaterLink</a>
+<nav class="site-nav">
+<a href="../design_artifacts.html">Design Artifacts</a>
+<a href="index.html">Architectural Design</a>
+<a href="../interviews/index.html">Interviews</a>
+<a href="../personas/index.html">Personas</a>
+<a href="../scenarios/index.html">Scenarios</a>
+<a href="../user_stories.html">User Stories</a>
+<a href="../features.html">Features</a>
+</nav>
+</div>
+</header>
+<main class="wrap page">
+<h1>Component Interactions</h1>
+<p>KreaterLink is built as a modular monolith: one application that is deployed as a single unit but is divided into separate components. This diagram shows how the components work together.</p>
+<figure class="arch-figure"><a href="component_interactions.png"><img src="component_interactions.png" alt="Component interaction diagram showing Profiles, Matching, Messaging, Scheduling, Notifications, and Reviews and reports"></a><figcaption>Component interactions. Select the image to open it full size.</figcaption></figure>
+<h2>What each arrow means</h2>
+<ul>
+<li><strong>Matching reads Profiles</strong> (genres, time zone, goals) to suggest collaborators.</li>
+<li><strong>Matching opens a chat in Messaging</strong> once two creators match, since messages are only allowed between matched creators or creators who share an event.</li>
+<li><strong>Scheduling creates an event group chat in Messaging.</strong></li>
+<li><strong>Reviews and reports feed Profiles</strong>, so ratings from past collab partners appear on a profile.</li>
+<li><strong>Matching, Messaging and Scheduling send alerts through Notifications:</strong> new match, new message, reminders, and cancel and reschedule alerts.</li>
+<li><strong>Blocked creators</strong> are hidden from Matching, Messaging and Scheduling.</li>
+<li><strong>Profiles</strong> uses the Twitch and YouTube APIs to verify linked accounts. <strong>Scheduling</strong> syncs sessions with Google Calendar. <strong>Notifications</strong> sends alerts through an email and push service.</li>
+<li><strong>Authentication and access control</strong> checks every request before it reaches a component.</li>
+</ul>
+<p><a href="index.html">&larr; Back to Architectural Design</a></p>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>&copy; 2026 KreaterLink. Built for CS400-ON.</p>
+</div>
+</footer>
+</body>
+</html>

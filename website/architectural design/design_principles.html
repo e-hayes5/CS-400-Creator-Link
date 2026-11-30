@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design Principles — KreaterLink</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.arch-figure { margin: 1.5em 0; }
+.arch-figure img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; display: block; }
+.arch-figure figcaption { font-size: 0.9rem; margin-top: 0.5em; }
+.arch-table { width: 100%; border-collapse: collapse; margin: 1.5em 0; font-size: 0.95rem; }
+.arch-table th, .arch-table td { border: 1px solid var(--border); padding: 0.7em 0.9em; text-align: left; vertical-align: top; }
+.arch-table thead th { background: var(--royal-tint); }
+.arch-table tbody th { white-space: nowrap; }
+.arch-table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<header class="site-header">
+<div class="wrap header-row">
+<a class="logo" href="../index.html">KreaterLink</a>
+<nav class="site-nav">
+<a href="../design_artifacts.html">Design Artifacts</a>
+<a href="index.html">Architectural Design</a>
+<a href="../interviews/index.html">Interviews</a>
+<a href="../personas/index.html">Personas</a>
+<a href="../scenarios/index.html">Scenarios</a>
+<a href="../user_stories.html">User Stories</a>
+<a href="../features.html">Features</a>
+</nav>
+</div>
+</header>
+<main class="wrap page">
+<h1>Design Principles</h1>
+<p>These are the architectural design principles for KreaterLink.</p>
+<p><strong>Table 2. KreaterLink architectural design principles</strong></p><div class="arch-table-wrap"><table class="arch-table"><thead><tr><th>Principle</th><th>Explanation</th></tr></thead><tbody><tr><th scope="row">Replaceability</th><td>It should be possible to replace or add outside platforms without changing the rest of the system. Twitch, YouTube, Google Calendar and email are used only through shared services, so the list of platforms is not hard-wired into the components.</td></tr><tr><th scope="row">Extensibility</th><td>It should be possible to add new components and new linked platforms. Each area of functionality is its own component that talks to the others through defined interfaces.</td></tr><tr><th scope="row">Responsive interface</th><td>The same web app should work on phones and desktops, because creators use many devices. Alternative layouts are delivered by the interface layer, not by separate applications.</td></tr><tr><th scope="row">Privacy control</th><td>Users decide what other people can see. Each user chooses which profile details are public and can unlink a platform from their profile.</td></tr><tr><th scope="row">Minimum work</th><td>Users who do not link a platform or a calendar should not have to do extra work. Linking is optional and the rest of the app works without it.</td></tr><tr><th scope="row">Security</th><td>Every request is checked before it reaches a component. Blocked creators are hidden from messages, availability and search, and gamertags are visible only to the people in the same group.</td></tr></tbody></table></div><p><a href="index.html">&larr; Back to Architectural Design</a></p>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>&copy; 2026 KreaterLink. Built for CS400-ON.</p>
+</div>
+</footer>
+</body>
+</html>
